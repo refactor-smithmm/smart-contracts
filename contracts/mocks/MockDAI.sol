@@ -8,6 +8,7 @@ contract MockDAI is IERC20 {
     using SafeMath for uint256;
 
     string public name = "DAI";
+    uint public id = 1;
     string public symbol = "DAI";
     uint8 public decimals = 18;
     uint256 private _totalSupply;
