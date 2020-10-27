@@ -6,7 +6,7 @@ const { calculatePurchasedTokensWithFullIntegral, calculatePurchasedTokens } = r
 const { BN } = web3.utils;
 
 
-describe('calculateTokenBuyPrice', function () {
+describe('calculateTokenBuyValue', function () {
   it('calculates token  price for a change in total assets correctly', async function () {
     const { mcr, poolData, tokenData } = this;
 
