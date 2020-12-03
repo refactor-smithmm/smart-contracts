@@ -3,7 +3,7 @@
 /* eslint-disable */
 
 import BN from "bn.js";
-import { EventData, PastEventOptions } from "web3-eth-contract";
+import {EventData, PastEventOptions} from "web3-eth-contract";
 
 export interface Pool2OldContract extends Truffle.Contract<Pool2OldInstance> {
   "new"(

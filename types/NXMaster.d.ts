@@ -139,24 +139,6 @@ export interface NXMasterInstance extends Truffle.ContractInstance {
     txDetails?: Truffle.TransactionDetails
   ): Promise<[string[], string[]]>;
 
-  initiateMaster: {
-    (_tokenAdd: string, txDetails?: Truffle.TransactionDetails): Promise<
-      Truffle.TransactionResponse<AllEvents>
-    >;
-    call(
-      _tokenAdd: string,
-      txDetails?: Truffle.TransactionDetails
-    ): Promise<void>;
-    sendTransaction(
-      _tokenAdd: string,
-      txDetails?: Truffle.TransactionDetails
-    ): Promise<string>;
-    estimateGas(
-      _tokenAdd: string,
-      txDetails?: Truffle.TransactionDetails
-    ): Promise<number>;
-  };
-
   isAuthorizedToGovern(
     _toCheck: string,
     txDetails?: Truffle.TransactionDetails
@@ -425,24 +407,6 @@ export interface NXMasterInstance extends Truffle.ContractInstance {
     getVersionData(
       txDetails?: Truffle.TransactionDetails
     ): Promise<[string[], string[]]>;
-
-    initiateMaster: {
-      (_tokenAdd: string, txDetails?: Truffle.TransactionDetails): Promise<
-        Truffle.TransactionResponse<AllEvents>
-      >;
-      call(
-        _tokenAdd: string,
-        txDetails?: Truffle.TransactionDetails
-      ): Promise<void>;
-      sendTransaction(
-        _tokenAdd: string,
-        txDetails?: Truffle.TransactionDetails
-      ): Promise<string>;
-      estimateGas(
-        _tokenAdd: string,
-        txDetails?: Truffle.TransactionDetails
-      ): Promise<number>;
-    };
 
     isAuthorizedToGovern(
       _toCheck: string,

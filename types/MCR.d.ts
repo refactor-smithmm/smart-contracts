@@ -132,9 +132,9 @@ export interface MCRInstance extends Truffle.ContractInstance {
 
   nxMasterAddress(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
-  p1(txDetails?: Truffle.TransactionDetails): Promise<string>;
-
   pd(txDetails?: Truffle.TransactionDetails): Promise<string>;
+
+  pool(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
   proposalCategory(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
@@ -267,9 +267,9 @@ export interface MCRInstance extends Truffle.ContractInstance {
 
     nxMasterAddress(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
-    p1(txDetails?: Truffle.TransactionDetails): Promise<string>;
-
     pd(txDetails?: Truffle.TransactionDetails): Promise<string>;
+
+    pool(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
     proposalCategory(txDetails?: Truffle.TransactionDetails): Promise<string>;
 
