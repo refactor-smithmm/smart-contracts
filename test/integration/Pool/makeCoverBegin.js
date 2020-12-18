@@ -23,7 +23,7 @@ const coverTemplate = {
 
 const ETH = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE';
 
-describe.only('makeCoverBegin', function () {
+describe('makeCoverBegin', function () {
 
   beforeEach(async function () {
     await enrollMember(this.contracts, [member1]);
@@ -198,7 +198,7 @@ describe.only('makeCoverBegin', function () {
       vrsData[0],
       vrsData[1],
       vrsData[2],
-      { from: member, value: toBN(cover.price).subn(1) },
+      { from: member, value: cover.price },
     ),
     );
   });
