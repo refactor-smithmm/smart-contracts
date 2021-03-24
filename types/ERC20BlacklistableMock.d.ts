@@ -92,6 +92,8 @@ export interface ERC20BlacklistableMockInstance
     ): Promise<number>;
   };
 
+  decimals(txDetails?: Truffle.TransactionDetails): Promise<BN>;
+
   decreaseAllowance: {
     (
       spender: string,
@@ -260,6 +262,8 @@ export interface ERC20BlacklistableMockInstance
         txDetails?: Truffle.TransactionDetails
       ): Promise<number>;
     };
+
+    decimals(txDetails?: Truffle.TransactionDetails): Promise<BN>;
 
     decreaseAllowance: {
       (
