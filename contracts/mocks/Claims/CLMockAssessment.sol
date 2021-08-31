@@ -7,22 +7,20 @@ import "../../interfaces/ITokenController.sol";
 import "../../interfaces/IAssessment.sol";
 import "../../abstract/MasterAwareV2.sol";
 
-contract CLMockAssessment is IAssessment {
-
-  INXMToken internal immutable nxm;
+contract CLMockAssessment {
 
   /* ========== STATE VARIABLES ========== */
 
-  Configuration public override config;
+  IAssessment.Configuration public config;
 
   // Stake states of users. (See Stake struct)
-  mapping(address => Stake) public override stakeOf;
+  mapping(address => IAssessment.Stake) public stakeOf;
 
   // Votes of users. (See Vote struct)
-  mapping(address => Vote[]) public override votesOf;
+  mapping(address => IAssessment.Vote[]) public votesOf;
 
   // Mapping used to determine if a user has already voted, using a vote hash as a key
-  mapping(address => mapping(uint => bool)) public override hasAlreadyVotedOn;
+  mapping(address => mapping(uint => bool)) public hasAlreadyVotedOn;
 
   // An array of merkle tree roots used to indicate fraudulent assessors. Each root represents a
   // fraud attempt by one or multiple addresses. Once the root is submitted by adivsory board
@@ -31,37 +29,36 @@ contract CLMockAssessment is IAssessment {
   bytes32[] internal fraudMerkleRoots;
 
   // [todo] add comments
-  mapping(uint => Poll) internal fraudSnapshot;
+  mapping(uint => IAssessment.Poll) internal fraudSnapshot;
 
-  Assessment[] public override assessments;
+  IAssessment.Assessment[] public assessments;
 
   /* ========== CONSTRUCTOR ========== */
 
-  constructor(address masterAddress) {
-    // [todo] Move to intiialize function
-    // The minimum cover premium is 2.6%. 20% of the cover premium is: 2.6% * 20% = 0.52%
+  constructor() {
     config.minVotingPeriodDays = 3; // days
     config.payoutCooldownDays = 1; //days
-    master = INXMMaster(masterAddress);
-    nxm = INXMToken(master.tokenAddress());
   }
 
   /* ========== VIEWS ========== */
 
-  function getVoteCountOfAssessor(address assessor) external override view returns (uint) {
+  function min(uint a, uint b) internal pure returns (uint) {
+    return a <= b ? a : b;
+  }
+
+  function getVoteCountOfAssessor(address assessor) external view returns (uint) {
     return votesOf[assessor].length;
   }
 
-  function getAssessmentsCount() external override view returns (uint) {
+  function getAssessmentsCount() external  view returns (uint) {
     return assessments.length;
   }
 
   /* === MUTATIVE FUNCTIONS ==== */
 
-  function startAssessment(uint totalAssessmentReward) external
-  override returns (uint) {
-    assessments.push(Assessment(
-      Poll(
+  function startAssessment(uint totalAssessmentReward) external returns (uint) {
+    assessments.push(IAssessment.Assessment(
+      IAssessment.Poll(
         0, // accepted
         0, // denied
         uint32(block.timestamp), // start
@@ -72,7 +69,9 @@ contract CLMockAssessment is IAssessment {
     return assessments.length - 1;
   }
 
-  function castVote(uint assessmentId, bool isAccepted) external override {
+  function castVote(uint assessmentId, bool isAccepted, uint96 stakeAmount) external {
+    IAssessment.Poll memory poll = assessments[assessmentId].poll;
+
     if (isAccepted && poll.accepted == 0) {
       // Reset the poll end when the first accepted vote
       poll.end = uint32(block.timestamp + config.minVotingPeriodDays * 1 days);
@@ -81,22 +80,22 @@ contract CLMockAssessment is IAssessment {
     // Check if poll ends in less than 24 hours
     if (poll.end - block.timestamp < 1 days) {
       // Extend proportionally to the user's stake but up to 1 day maximum
-      poll.end += uint32(min(1 days, 1 days * stake.amount / (poll.accepted + poll.denied)));
+      poll.end += uint32(min(1 days, 1 days * stakeAmount / (poll.accepted + poll.denied)));
     }
 
     if (isAccepted) {
-      poll.accepted += stake.amount;
+      poll.accepted += stakeAmount;
     } else {
-      poll.denied += stake.amount;
+      poll.denied += stakeAmount;
     }
 
     assessments[assessmentId].poll = poll;
 
-    votesOf[msg.sender].push(Vote(
+    votesOf[msg.sender].push(IAssessment.Vote(
       uint80(assessmentId),
       isAccepted,
       uint32(block.timestamp),
-      stake.amount
+      stakeAmount
     ));
   }
 }
