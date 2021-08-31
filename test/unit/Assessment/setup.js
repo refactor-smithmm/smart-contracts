@@ -11,8 +11,8 @@ async function setup () {
   const memberRoles = await MemberRoles.deploy();
   await memberRoles.deployed();
 
-  const AssessmentMockTokenController = await ethers.getContractFactory('AssessmentMockTokenController');
-  const tokenController = await AssessmentMockTokenController.deploy(nxm.address);
+  const ASMockTokenController = await ethers.getContractFactory('ASMockTokenController');
+  const tokenController = await ASMockTokenController.deploy(nxm.address);
   await tokenController.deployed();
 
   nxm.setOperator(tokenController.address);
@@ -25,49 +25,12 @@ async function setup () {
   const dai = await DAI.deploy();
   await dai.deployed();
 
-  const AssessmentMockPool = await ethers.getContractFactory('AssessmentMockPool');
-  const pool = await AssessmentMockPool.deploy();
-  await pool.deployed();
-  await pool.addAsset('0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE');
-  await pool.addAsset(dai.address);
-
-  const AssessmentClaimsLib = await ethers.getContractFactory('AssessmentClaimsLib');
-  const assessmentClaimsLib = await AssessmentClaimsLib.deploy();
-  await assessmentClaimsLib.deployed();
-
-  const AssessmentIncidentsLib = await ethers.getContractFactory('AssessmentIncidentsLib');
-  const assessmentIncidentsLib = await AssessmentIncidentsLib.deploy();
-  await assessmentIncidentsLib.deployed();
-
-  const AssessmentVoteLib = await ethers.getContractFactory('AssessmentVoteLib');
-  const assessmentVoteLib = await AssessmentVoteLib.deploy();
-  await assessmentVoteLib.deployed();
-
-  const AssessmentGovernanceActionsLib = await ethers.getContractFactory('AssessmentGovernanceActionsLib');
-  const assessmentGovernanceActionsLib = await AssessmentGovernanceActionsLib.deploy();
-  await assessmentGovernanceActionsLib.deployed();
-
-  const Assessment = await ethers.getContractFactory('Assessment', {
-    libraries: {
-      AssessmentClaimsLib: assessmentClaimsLib.address,
-      AssessmentIncidentsLib: assessmentIncidentsLib.address,
-      AssessmentVoteLib: assessmentVoteLib.address,
-      AssessmentGovernanceActionsLib: assessmentGovernanceActionsLib.address,
-    },
-  });
+  const Assessment = await ethers.getContractFactory('Assessment');
   const assessment = await Assessment.deploy(master.address);
   await assessment.deployed();
 
-  const Cover = await ethers.getContractFactory('AssessmentMockCover');
-  const cover = await Cover.deploy('Nexus Mutual Cover', 'NXC');
-  await cover.deployed();
-
   const masterInitTxs = await Promise.all([
     master.setLatestAddress(hex('TC'), tokenController.address),
-    master.setLatestAddress(hex('MR'), memberRoles.address),
-    master.setLatestAddress(hex('P1'), pool.address),
-    master.setLatestAddress(hex('AS'), assessment.address),
-    master.setLatestAddress(hex('CO'), cover.address),
     master.setTokenAddress(nxm.address),
   ]);
   await Promise.all(masterInitTxs.map(x => x.wait()));
@@ -87,25 +50,9 @@ async function setup () {
     await nxm.connect(account).approve(tokenController.address, ethers.utils.parseEther('10000'));
   }
 
-  const AssessmentVoteLibTest = await ethers.getContractFactory('AssessmentVoteLibTest');
-  const assessmentVoteLibTest = await AssessmentVoteLibTest.deploy();
-  await assessmentVoteLibTest.deployed();
-
-  const AssessmentClaimsLibTest = await ethers.getContractFactory('AssessmentClaimsLibTest');
-  const assessmentClaimsLibTest = await AssessmentClaimsLibTest.deploy();
-  await assessmentClaimsLibTest.deployed();
-
-  const AssessmentIncidentsLibTest = await ethers.getContractFactory('AssessmentIncidentsLibTest');
-  const assessmentIncidentsLibTest = await AssessmentIncidentsLibTest.deploy();
-  await assessmentIncidentsLibTest.deployed();
-
-  const AssessmentGovernanceActionsLibTest = await ethers.getContractFactory('AssessmentGovernanceActionsLibTest', {
-    libraries: {
-      AssessmentGovernanceActionsLib: assessmentGovernanceActionsLib.address,
-    },
-  });
-  const assessmentGovernanceActionsLibTest = await AssessmentGovernanceActionsLibTest.deploy();
-  await assessmentGovernanceActionsLibTest.deployed();
+  const AssessmentLibTest = await ethers.getContractFactory('AssessmentLibTest');
+  const assessmentLibTest = await AssessmentLibTest.deploy();
+  await assessmentLibTest.deployed();
 
   const config = await assessment.config();
 
@@ -115,10 +62,8 @@ async function setup () {
     nxm,
     dai,
     assessment,
-    cover,
     master,
-    assessmentVoteLibTest,
-    assessmentGovernanceActionsLibTest,
+    assessmentLibTest,
   };
 }
 
