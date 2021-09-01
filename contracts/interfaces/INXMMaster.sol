@@ -8,8 +8,6 @@ interface INXMMaster {
 
   function owner() external view returns (address);
 
-  function pauseTime() external view returns (uint);
-
   function masterInitialized() external view returns (bool);
 
   function isInternal(address _add) external view returns (bool);
@@ -22,11 +20,22 @@ interface INXMMaster {
 
   function checkIsAuthToGoverned(address _add) external view returns (bool);
 
-  function updatePauseTime(uint _time) external;
-
   function dAppLocker() external view returns (address _add);
 
-  function dAppToken() external view returns (address _add);
-
   function getLatestAddress(bytes2 _contractName) external view returns (address payable contractAddress);
+
+  function upgradeMultipleContracts(
+    bytes2[] calldata _contractCodes,
+    address payable[] calldata newAddresses
+  ) external;
+
+  function removeContracts(bytes2[] calldata contractCodesToRemove) external;
+
+  function addNewInternalContracts(
+    bytes2[] calldata _contractCodes,
+    address payable[] calldata newAddresses,
+    uint[] calldata _types
+  ) external;
+
+  function updateOwnerParameters(bytes8 code, address payable val) external;
 }
