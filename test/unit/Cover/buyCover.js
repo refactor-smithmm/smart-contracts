@@ -50,6 +50,19 @@ describe('buyCover', function () {
     );
     const expectedPrice = expectedPricePercentage.mul(amount).div(ether('100'));
 
+    console.log({
+      expectedPrice: expectedPrice.toString(),
+    });
+    /*
+        address owner,
+    uint24 productId,
+    uint8 payoutAsset,
+    uint96 amount,
+    uint32 period,
+    uint maxPrice,
+    StakingPool[] memory stakingPools
+     */
+
     await cover.buyCover(
       coverBuyer1,
       productId,
@@ -57,7 +70,8 @@ describe('buyCover', function () {
       amount,
       period,
       expectedPrice,
-      [{ poolAddress: stakingPool.address, bookedAmount: 0 }], {
+      [{ poolAddress: stakingPool.address, coverAmount: '0', premiumInNXM: '0' }],
+      {
         value: expectedPrice,
       },
     );
