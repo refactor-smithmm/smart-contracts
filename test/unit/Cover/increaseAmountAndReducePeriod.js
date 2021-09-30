@@ -15,7 +15,7 @@ const { toBN } = web3.utils;
 
 describe('increaseAmountAndReducePeriod', function () {
 
-  it.only('should edit cover by increasing amount and reducing period', async function () {
+  it('should edit cover by increasing amount and reducing period', async function () {
     const { cover } = this;
 
     const productId = 1;
