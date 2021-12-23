@@ -1,18 +1,15 @@
 const { assert } = require('chai');
 const { web3, ethers: { utils: { parseEther } } } = require('hardhat');
 const { time, expectRevert, constants: { ZERO_ADDRESS } } = require('@openzeppelin/test-helpers');
-const { hex, zeroPadRight } = require('../utils').helpers;
-const { calculatePrice } = require('./helpers');
 
 const CoverMockStakingPool = artifacts.require('CoverMockStakingPool');
 
 describe('buyCover', function () {
 
-  it.only('should purchase new cover', async function () {
+  it('should purchase new cover', async function () {
     const { cover } = this;
 
     const {
-      advisoryBoardMembers: [ab1],
       governanceContracts: [gv1],
       members: [member1],
       members: [coverBuyer1, stakingPoolManager],
@@ -46,7 +43,7 @@ describe('buyCover', function () {
 
     await stakingPool.setPrice(productId, targetPriceRatio); // 2.6%
 
-    const expectedPrice = amount.mul(targetPriceRatio).div(priceDenominator);
+    const expectedPremium = amount.mul(targetPriceRatio).div(priceDenominator);
 
     const tx = await cover.connect(member1).buyCover(
       {
@@ -55,7 +52,7 @@ describe('buyCover', function () {
         payoutAsset,
         amount,
         period,
-        maxPremiumInAsset: expectedPrice,
+        maxPremiumInAsset: expectedPremium,
         paymentAsset: payoutAsset,
         payWitNXM: false,
         commissionRatio: parseEther('0'),
@@ -63,25 +60,18 @@ describe('buyCover', function () {
       },
       [{ poolId: '0', coverAmountInAsset: amount.toString() }],
       {
-        value: expectedPrice,
+        value: expectedPremium,
       },
     );
 
     const expectedCoverId = '0';
 
     const storedCover = await cover.covers(expectedCoverId);
-    console.log(storedCover);
 
     await assert.equal(storedCover.productId, productId);
     await assert.equal(storedCover.payoutAsset, payoutAsset);
     await assert.equal(storedCover.period, period);
     await assert.equal(storedCover.amount.toString(), amount.toString());
     await assert.equal(storedCover.priceRatio.toString(), targetPriceRatio.toString());
-
-    const receipt = await tx.wait();
-    console.log({
-      receipt: receipt.gasUsed.toString(),
-    });
-
   });
 });
