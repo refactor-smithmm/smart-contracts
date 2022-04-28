@@ -1,4 +1,4 @@
-const { takeSnapshot, revertToSnapshot, reset } = require('../utils').evm;
+const { takeSnapshot, revertToSnapshot } = require('../utils').evm;
 const setup = require('./setup');
 
 describe.skip('Cover unit tests', function () {
@@ -16,4 +16,5 @@ describe.skip('Cover unit tests', function () {
   require('./editCover');
   require('./createStakingPool');
   require('./getGlobalActiveCoverAmountForAsset');
+  require('./performPayoutBurn');
 });
