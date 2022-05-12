@@ -4,4 +4,9 @@ pragma solidity ^0.8.9;
 
 contract MRMockPool {
   constructor() public { }
+
+  fallback() external payable {}
+
+  receive() external payable {}
+
 }
