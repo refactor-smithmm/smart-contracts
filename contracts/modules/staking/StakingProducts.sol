@@ -2,7 +2,6 @@
 
 pragma solidity ^0.8.9;
 
-import "hardhat/console.sol";
 import "../../abstract/MasterAwareV2.sol";
 import "../../abstract/Multicall.sol";
 import "../../interfaces/IStakingProducts.sol";
@@ -331,7 +330,6 @@ contract StakingProducts is IStakingProducts, MasterAwareV2, Multicall {
     uint allocationUnitsPerNXM
   ) public returns (uint premium) {
 
-    // TODO: need to use a SPMockStakingProducts when testing StakingPool
      if (msg.sender != StakingPoolLibrary.getAddress(stakingPoolFactory, poolId)) {
        revert OnlyStakingPool();
      }
