@@ -64,6 +64,7 @@ describe('initialize', function () {
     ).to.be.revertedWithCustomError(stakingPool, 'MaxPoolFeeAbove100');
   });
 
+<<<<<<< HEAD
   // TODO: StakingProducts test
   it.skip('reverts if product target price is too high', async function () {
     const { stakingPool, stakingProducts, cover } = this;
@@ -171,6 +172,8 @@ describe('initialize', function () {
     ).to.not.be.reverted;
   });
 
+=======
+>>>>>>> b3305614... wip - move and update staking product tests
   it('correctly initialize pool parameters', async function () {
     const { stakingPool, cover } = this;
     const { poolId, initialPoolFee, maxPoolFee, isPrivatePool, ipfsDescriptionHash } = initializeParams;
@@ -187,6 +190,7 @@ describe('initialize', function () {
     expect(await stakingPool.isPrivatePool()).to.be.equal(isPrivatePool);
   });
 
+<<<<<<< HEAD
   // TODO: StakingProducts test
   it.skip('correctly initializes the list of products', async function () {
     const { stakingPool, stakingProducts, cover } = this;
@@ -227,12 +231,18 @@ describe('initialize', function () {
     const { stakingPool, cover } = this;
     const manager = this.accounts.defaultSender;
     const [nonManager] = this.accounts.nonMembers;
+=======
+  it('correctly sets the manager', async function () {
+    const { stakingPool, cover } = this;
+    const manager = this.accounts.defaultSender;
+>>>>>>> b3305614... wip - move and update staking product tests
 
     const { poolId, initialPoolFee, maxPoolFee, isPrivatePool, ipfsDescriptionHash } = initializeParams;
 
     const coverSigner = await ethers.getImpersonatedSigner(cover.address);
     await setEtherBalance(coverSigner.address, ethers.utils.parseEther('1'));
 
+<<<<<<< HEAD
     await expect(
       stakingPool
         .connect(coverSigner)
@@ -249,5 +259,13 @@ describe('initialize', function () {
       stakingPool,
       'OnlyManager',
     );
+=======
+    await stakingPool
+      .connect(coverSigner)
+      .initialize(manager.address, isPrivatePool, initialPoolFee, maxPoolFee, poolId, ipfsDescriptionHash);
+
+    const actualManager = await stakingPool.manager();
+    expect(actualManager).to.be.equal(manager.address);
+>>>>>>> b3305614... wip - move and update staking product tests
   });
 });
