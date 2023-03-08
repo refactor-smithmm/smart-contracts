@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/token/ERC20/ERC20Mintable.sol";
 
 contract ERC20CustomDecimalsMock is ERC20Mintable, ERC20Detailed {
   constructor(uint8 decimals) public
-  ERC20Detailed("ERC20 mock", "MOCK", decimals) {
+  ERC20Detailed("ERC20CustomDecimalsMock", "USDC", decimals) {
     /* noop */
   }
 
