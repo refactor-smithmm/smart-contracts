@@ -3,16 +3,13 @@ const { expect } = require('chai');
 const { loadFixture } = require('@nomicfoundation/hardhat-network-helpers');
 const { getState, setup } = require('./setup');
 const { setNextBlockTime } = require('../../utils/evm');
-const { getObservationIndex } = require('./helpers');
-
-const { parseEther } = ethers.utils;
-const { BigNumber } = ethers;
+const { calculateInternalPrice } = require('./helpers');
 
 describe('getInternalPriceAndUpdateTwap', function () {
   it('should return the internal price and update the twap', async function () {
     const fixture = await loadFixture(setup);
     const { ramm, pool, tokenController, mcr } = fixture.contracts;
-    const { PERIOD_SIZE, GRANULARITY } = fixture.constants;
+    const { PERIOD_SIZE } = fixture.constants;
 
     const capital = await pool.getPoolValueInEth();
     const supply = await tokenController.totalSupply();
@@ -36,30 +33,6 @@ describe('getInternalPriceAndUpdateTwap', function () {
       mcrValue,
     );
 
-    const currentIdx = getObservationIndex(BigNumber.from(currentTimestamp), fixture.constants);
-    const previousIdx = currentIdx.add(1).mod(GRANULARITY);
-
-    const firstObservation = observations[previousIdx.toNumber()];
-    const currentObservation = observations[currentIdx.toNumber()];
-
-    const elapsed = currentTimestamp.sub(firstObservation.timestamp);
-
-    const spotPriceA = parseEther('1').mul(currentState.eth).div(currentState.nxmA);
-    const spotPriceB = parseEther('1').mul(currentState.eth).div(currentState.nxmB);
-
-    const averagePriceA = currentObservation.priceCumulativeAbove
-      .sub(firstObservation.priceCumulativeAbove)
-      .mul(1e9)
-      .div(elapsed);
-
-    const averagePriceB = currentObservation.priceCumulativeBelow
-      .sub(firstObservation.priceCumulativeBelow)
-      .mul(1e9)
-      .div(elapsed);
-
-    const priceA = averagePriceA.gt(spotPriceA) ? spotPriceA : averagePriceA;
-    const priceB = averagePriceB.gt(spotPriceB) ? averagePriceB : spotPriceB;
-
     await setNextBlockTime(currentTimestamp.toNumber());
     const tx = await ramm.getInternalPriceAndUpdateTwap();
     await tx.wait();
@@ -71,7 +44,15 @@ describe('getInternalPriceAndUpdateTwap', function () {
       expect(updatedObservations.priceCumulativeBelow).to.be.equal(observations[i].priceCumulativeBelow);
     }
 
-    const expectedInternalPrice = priceA.add(priceB).sub(parseEther('1').mul(capital).div(supply));
+    const expectedInternalPrice = calculateInternalPrice(
+      currentState,
+      observations,
+      capital,
+      supply,
+      currentTimestamp,
+      fixture.constants,
+    );
+
     const actualInternalPrice = await ramm.callStatic.getInternalPriceAndUpdateTwap();
     expect(expectedInternalPrice).to.be.equal(actualInternalPrice); // 0.021481481185185185
   });
