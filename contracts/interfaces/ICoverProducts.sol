@@ -2,7 +2,7 @@
 
 pragma solidity >=0.5.0;
 
-import "./ILegacyCover.sol";
+import "./ICover.sol";
 
 /* ========== DATA STRUCTURES ========== */
 

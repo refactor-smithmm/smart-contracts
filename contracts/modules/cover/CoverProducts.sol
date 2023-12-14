@@ -8,7 +8,7 @@ import "@openzeppelin/contracts-v4/token/ERC20/utils/SafeERC20.sol";
 
 import "../../abstract/MasterAwareV2.sol";
 import "../../abstract/Multicall.sol";
-import "../../interfaces/ILegacyCover.sol";
+import "../../interfaces/ICover.sol";
 import "../../interfaces/ICoverNFT.sol";
 import "../../interfaces/IPool.sol";
 import "../../interfaces/IStakingNFT.sol";
@@ -234,36 +234,14 @@ contract CoverProducts is ICoverProducts, MasterAwareV2, Multicall {
     }
   }
 
-  /* ========== MIGRATION ========== */
-
-  function migrateProductsAndProductTypes() external {
-    require(_products.length == 0, "CoverProducts: _products already migrated");
-    require(_productTypes.length == 0,  "CoverProducts: _productTypes already migrated");
-
-    ILegacyCover _cover = cover();
-    Product[] memory _productsToMigrate = _cover.getProducts();
-    ProductType[] memory _productTypesToMigrate = _cover.getProductTypes();
-
-    for (uint i = 0; i < _productsToMigrate.length; i++) {
-      _products.push(_productsToMigrate[i]);
-      productNames[i] = _cover.productNames(i);
-      allowedPools[i] = _cover.allowedPools(i);
-    }
-
-    for (uint i = 0; i < _productTypesToMigrate.length; i++) {
-      _productTypes.push(_productTypesToMigrate[i]);
-      productTypeNames[i] = _cover.productTypeNames(i);
-    }
-  }
-
   /* ========== DEPENDENCIES ========== */
 
   function pool() internal view returns (IPool) {
     return IPool(internalContracts[uint(ID.P1)]);
   }
 
-  function cover() internal view returns (ILegacyCover) {
-    return ILegacyCover(internalContracts[uint(ID.CO)]);
+  function cover() internal view returns (ICover) {
+    return ICover(internalContracts[uint(ID.CO)]);
   }
 
   function changeDependentContractAddress() public {
